@@ -13,9 +13,10 @@ android.api = 33
 android.sdk = 24
 android.minapi = 21
 android.ndk = 25b
-p4a.branch = release-2023.02.10
+p4a.branch = v2024.01.21
 android.archs = arm64-v8a
 android.accept_sdk_license = True
+android.skip_update = True
 
 [buildozer]
 log_level = 2

@@ -1,4 +1,4 @@
-name: Build APK (Stable Buildozer + Modern SDK)
+name: Build APK (Stable Buildozer 1.5.0)
 
 on:
   push:
@@ -24,12 +24,12 @@ jobs:
             git zip unzip openjdk-17-jdk python3-pip \
             autoconf libtool pkg-config zlib1g-dev \
             libncurses5-dev libncursesw5-dev libtinfo5 \
-            cmake libffi-dev libssl-dev curl
+            cmake libffi-dev libssl-dev curl virtualenv
 
-      - name: Install Buildozer + Cython 0.29.33
+      - name: Install Buildozer 1.5.0 + Cython 0.29.33 + virtualenv
         run: |
           python -m pip install --upgrade pip
-          pip install buildozer cython==0.29.33
+          pip install buildozer==1.5.0 cython==0.29.33 virtualenv
 
       - name: Preinstall modern SDK + stable build-tools
         run: |
@@ -40,7 +40,6 @@ jobs:
           rm -rf /tmp/cmdtools && mkdir -p /tmp/cmdtools
           unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
           SDKMANAGER=$(find /tmp/cmdtools -name sdkmanager -type f | head -n1)
-          echo "sdkmanager: $SDKMANAGER"
           CMDROOT=$(dirname "$(dirname "$SDKMANAGER")")
           rm -rf "$SDK/cmdline-tools/latest" "$SDK/tools"
           mkdir -p "$SDK/cmdline-tools"
@@ -49,8 +48,11 @@ jobs:
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
             "platform-tools" "platforms;android-33" \
-            "build-tools;33.0.0" "build-tools;34.0.0" "build-tools;30.0.3" >/dev/null 2>&1 || true
+            "build-tools;35.0.0" >/dev/null 2>&1 || true
           ls -la "$SDK/build-tools" || true
+
+      - name: Clean old build cache
+        run: rm -rf .buildozer
 
       - name: Build APK
         run: |
