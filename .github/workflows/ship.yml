@@ -1,4 +1,4 @@
-name: Build APK (Ubuntu 22.04 + Pinned Build-Tools)
+name: Build APK (Stable Buildozer + Modern SDK)
 
 on:
   push:
@@ -24,29 +24,32 @@ jobs:
             git zip unzip openjdk-17-jdk python3-pip \
             autoconf libtool pkg-config zlib1g-dev \
             libncurses5-dev libncursesw5-dev libtinfo5 \
-            cmake libffi-dev libssl-dev
+            cmake libffi-dev libssl-dev curl
 
-      - name: Install Buildozer + Cython
+      - name: Install Buildozer + Cython 0.29.33
         run: |
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
-      - name: Preinstall stable build-tools (fix Aidl not found)
+      - name: Preinstall modern SDK + stable build-tools
         run: |
+          set -e
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK"
-          # Download command-line tools if sdkmanager missing
-          if [ ! -x "$SDK/tools/bin/sdkmanager" ] && [ ! -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
-            curl -sSLo /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip
-            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
-            mkdir -p "$SDK/cmdline-tools"
-            mv /tmp/cmdtools/cmdline-tools "$SDK/cmdline-tools/latest"
-            rm -rf /tmp/cmdtools /tmp/cmdtools.zip
-          fi
-          SDKMANAGER=$(find "$SDK" -name sdkmanager -type f | head -n1)
-          echo "Using sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
-          yes | "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "build-tools;37.0.0" "platforms;android-33" >/dev/null 2>&1 || true
+          curl -fSLo /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          rm -rf /tmp/cmdtools && mkdir -p /tmp/cmdtools
+          unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+          SDKMANAGER=$(find /tmp/cmdtools -name sdkmanager -type f | head -n1)
+          echo "sdkmanager: $SDKMANAGER"
+          CMDROOT=$(dirname "$(dirname "$SDKMANAGER")")
+          rm -rf "$SDK/cmdline-tools/latest" "$SDK/tools"
+          mkdir -p "$SDK/cmdline-tools"
+          cp -r "$CMDROOT" "$SDK/cmdline-tools/latest"
+          ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" "platforms;android-33" \
+            "build-tools;33.0.0" "build-tools;34.0.0" "build-tools;30.0.3" >/dev/null 2>&1 || true
           ls -la "$SDK/build-tools" || true
 
       - name: Build APK
