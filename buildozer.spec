@@ -5,7 +5,7 @@ package.domain = com.fbdl
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
 version = 1.0.0
-requirements = python3,kivy==2.2.0,cython==0.29.33
+requirements = python3,kivy==2.3.0,cython==0.29.36
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
